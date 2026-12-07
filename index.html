@@ -1,0 +1,261 @@
+<!DOCTYPE html> <!-- Deklarasi HTML5 -->
+<html lang="id"> <!-- Tag HTML dengan bahasa Indonesia -->
+<head> <!-- Bagian kepala dokumen -->
+  <meta charset="UTF-8"> <!-- Encoding karakter -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Responsif di HP -->
+  <title>Personal Income Tracker</title> <!-- Judul tab -->
+  
+  <!-- Mengambil font Inter dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style> /* Mulai CSS */
+    :root { /* Variabel warna */
+      --bg: #f8fafc; /* Latar belakang halaman */
+      --surface: #ffffff; /* Latar belakang kartu */
+      --text: #0f172a; /* Teks utama */
+      --text-muted: #64748b; /* Teks sekunder */
+      --primary: #4f46e5; /* Warna utama (Indigo) */
+      --primary-hover: #4338ca; /* Warna utama saat hover */
+      --border: #e2e8f0; /* Garis batas */
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); /* Bayangan halus */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; } /* Reset bawaan browser */
+
+        body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+      min-height: 100vh;
+      overflow-x: hidden; /* <-- TAMBAHKAN BARIS INI */
+    }
+
+    .container { width: 100%; max-width: 600px; } /* Lebar maksimal konten */
+
+    /* --- Header --- */
+    .header { text-align: center; margin-bottom: 32px; }
+    .header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
+    .header p { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+
+    /* --- Kartu Form --- */
+    .card { background: var(--surface); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 24px; }
+    
+    .form-group { margin-bottom: 20px; position: relative; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 8px; }
+    
+    .form-control {
+      width: 100%; padding: 12px 16px; font-size: 15px; font-family: 'Inter', sans-serif;
+      border: 1px solid var(--border); border-radius: 10px; background-color: #f8fafc;
+      transition: all 0.2s ease; outline: none; color: var(--text);
+    }
+    .form-control:focus { border-color: var(--primary); background-color: #fff; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+    
+    /* Input Nominal Custom */
+    .input-group { display: flex; align-items: center; }
+    .input-prefix { padding: 12px 0 12px 16px; background-color: #f8fafc; border: 1px solid var(--border); border-right: none; border-radius: 10px 0 0 10px; font-weight: 600; color: var(--text-muted); }
+    .input-nominal { border-radius: 0 10px 10px 0; }
+
+    /* Tombol Submit */
+    .btn-submit {
+      width: 100%; padding: 14px; background-color: var(--primary); color: white;
+      border: none; border-radius: 10px; font-size: 15px; font-weight: 600; font-family: 'Inter', sans-serif;
+      cursor: pointer; transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .btn-submit:hover { background-color: var(--primary-hover); }
+    .btn-submit:active { transform: scale(0.98); }
+
+    /* --- Bagian Listing --- */
+    .listing-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 0 4px; }
+    .listing-header h2 { font-size: 16px; font-weight: 600; }
+    .listing-header span { font-size: 13px; color: var(--text-muted); background: #e2e8f0; padding: 4px 10px; border-radius: 20px; }
+
+    /* List Item */
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface); padding: 16px; border-radius: 12px; border: 1px solid var(--border);
+      margin-bottom: 12px; transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .list-item:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    
+    .item-left { display: flex; flex-direction: column; gap: 4px; }
+    .item-title { font-weight: 600; font-size: 15px; }
+    .item-time { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    
+    .item-right { text-align: right; }
+    .item-amount { font-weight: 700; font-size: 16px; color: #10b981; /* Warna hijau sukses */ }
+    .item-id { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block; }
+  </style>
+</head>
+<body> <!-- Bagian isi dokumen -->
+
+  <div class="container"> <!-- Kontainer utama -->
+    
+    <div class="header"> <!-- Header aplikasi -->
+      <h1>Personal Income Tracker</h1>
+      <p>Catat pemasukan harian lu dengan mudah.</p>
+    </div>
+
+    <div class="card"> <!-- Kartu Form Input -->
+      <form id="incomeForm"> <!-- Form input -->
+        <div class="form-group"> <!-- Grup Input Asal Uang -->
+          <label for="asalUang">Asal Uang</label>
+          <input type="text" id="asalUang" class="form-control" placeholder="Misal: Freelance, Gaji, Jualan..." required>
+        </div>
+
+        <div class="form-group"> <!-- Grup Input Nominal -->
+          <label for="nominal">Nominal</label>
+          <div class="input-group"> <!-- Grup input dengan prefix Rp -->
+            <span class="input-prefix">Rp</span>
+            <input type="text" id="nominal" class="form-control input-nominal" placeholder="0" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Tambah Pemasukan</button> <!-- Tombol simpan -->
+      </form>
+    </div>
+
+    <div class="listing-section"> <!-- Bagian Listing -->
+      <div class="listing-header">
+        <h2>Pemasukan Hari Ini</h2>
+        <span id="totalItems">0 Transaksi</span> <!-- Badge jumlah transaksi -->
+      </div>
+      
+      <div id="incomeList"> <!-- Tempat list dirender oleh JS nanti -->
+        <!-- Item dummy untuk preview desain -->
+        <div class="list-item">
+          <div class="item-left">
+            <div class="item-title">Freelance Web Design</div>
+            <div class="item-time">Hari ini, 10:15</div>
+          </div>
+          <div class="item-right">
+            <div class="item-amount">+ Rp 1.500.000</div>
+            <span class="item-id">ID: #1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+    <script> // Tag pembuka untuk JavaScript
+    const inputNominal = document.getElementById('nominal'); // Mengambil elemen input berdasarkan ID 'nominal'
+
+      const scriptUrl = 'https://script.google.com/macros/s/AKfycbyzUw0tzTq2iJTy0mumeXUvbGX_wuj35KIptXJONZhHWmGok0Gjm0s5nSBXnmLjfg6Q/exec'; // Mengambil URL Web App secara dinamis dari Google Apps Script
+
+    inputNominal.addEventListener('input', function(e) { // Menambahkan event listener yang berjalan setiap kali user mengetik
+      let value = this.value.replace(/[^0-9]/g, ''); // Menghapus semua karakter selain angka (0-9) dari input
+      
+      if (value) { // Jika value tidak kosong setelah dibersihkan
+        this.value = new Intl.NumberFormat('id-ID').format(value); // Mengubah angka menjadi format mata uang Indonesia (contoh: 150.000)
+      } else { // Jika value kosong (user menghapus semua angka)
+        this.value = ''; // Kembalikan ke string kosong
+      } // Penutup kondisi
+    }); // Penutup event listener
+
+
+
+
+        const form = document.getElementById('incomeForm'); // Mengambil elemen form berdasarkan ID
+
+    form.addEventListener('submit', function(e) { // Menambahkan event listener saat form disubmit (tombol ditekan)
+      e.preventDefault(); // Mencegah perilaku bawaan browser yang me-refresh halaman saat submit
+      
+      const asalUang = document.getElementById('asalUang').value.trim(); // Mengambil nilai input asal uang dan menghapus spasi berlebih
+      const nominalRaw = inputNominal.value.replace(/\./g, ''); // Mengambil nilai nominal, lalu menghapus titik (.) agar menjadi angka murni
+      const nominal = parseInt(nominalRaw, 10); // Mengubah string angka menjadi tipe data integer (basis 10)
+      
+      if (!asalUang || isNaN(nominal) || nominal <= 0) { // Validasi dasar di frontend sebelum dikirim
+        alert('Mohon isi asal uang dan nominal yang valid!'); // Tampilkan peringatan jika tidak valid
+        return; // Hentikan eksekusi fungsi
+      } // Penutup validasi
+
+      const btnSubmit = document.querySelector('.btn-submit'); // Mengambil elemen tombol submit
+      btnSubmit.textContent = 'Menyimpan...'; // Mengubah teks tombol sebagai indikator loading
+      btnSubmit.disabled = true; // Menonaktifkan tombol agar tidak terjadi double-submit
+
+      const payload = { asal_uang: asalUang, nominal: nominal }; // Membuat objek data yang akan dikirim ke backend
+    
+
+      fetch(scriptUrl, { // Memulai proses pengiriman data ke backend (GANTI URL INI NANTI)
+        method: 'POST', // Menggunakan metode HTTP POST
+        body: JSON.stringify(payload) // Mengubah objek payload menjadi string JSON
+      }) // Penutup pemanggilan fetch
+      .then(response => response.json()) // Mengubah response dari backend menjadi objek JSON
+      .then(result => { // Menangani hasil response dari backend
+        if (result.status === 'success') { // Jika backend mengembalikan status sukses
+          alert('Berhasil disimpan!'); // Tampilkan pesan sukses
+          form.reset(); // Kosongkan form setelah berhasil simpan (Sesuai FR-04)
+          loadData();
+        } else { // Jika backend mengembalikan status error
+          alert('Gagal: ' + result.message); // Tampilkan pesan error dari backend
+        } // Penutup pengecekan status
+      }) // Penutup pengolahan hasil
+      .catch(error => { // Menangkap error jika koneksi jaringan gagal
+        alert('Terjadi kesalahan jaringan: ' + error.message); // Tampilkan pesan error jaringan
+      }) // Penutup catch
+      .finally(() => { // Selalu dijalankan di akhir, baik sukses maupun gagal
+        btnSubmit.textContent = 'Tambah Pemasukan'; // Kembalikan teks tombol ke semula
+        btnSubmit.disabled = false; // Aktifkan kembali tombol
+      }); // Penutup finally
+    }); // Penutup event listener submit
+
+
+        // Fungsi untuk mengambil data dari backend dan menampilkannya
+    function loadData() {
+      const listContainer = document.getElementById('incomeList'); // Ambil elemen kontainer list
+      
+      // Tampilkan teks loading sementara
+      listContainer.innerHTML = '<p style="text-align:center; color:#64748b; font-size:14px;">Memuat data...</p>';
+
+      // Ambil URL Web App (pastikan scriptUrl sudah dideklarasikan di atas)
+      fetch(scriptUrl + '?action=getData') // Panggil URL dengan parameter action=getData
+        .then(response => response.json()) // Ubah response menjadi JSON
+        .then(data => { // Jika berhasil dapat data
+          listContainer.innerHTML = ''; // Kosongkan kontainer
+          
+          if (data.length === 0) { // Jika data kosong
+            listContainer.innerHTML = '<p style="text-align:center; color:#64748b; font-size:14px;">Belum ada pemasukan hari ini.</p>';
+            return;
+          }
+
+          // Looping setiap data yang didapat
+          data.forEach(item => {
+            const nominalFormatted = new Intl.NumberFormat('id-ID').format(item.nominal); // Format nominal jadi Rupiah
+            
+            // Buat elemen HTML untuk setiap item
+            const itemHTML = `
+              <div class="list-item">
+                <div class="item-left">
+                  <div class="item-title">${item.asal_uang}</div>
+                  <div class="item-time">Hari ini, ${item.waktu}</div>
+                </div>
+                <div class="item-right">
+                  <div class="item-amount">+ Rp ${nominalFormatted}</div>
+                  <span class="item-id">ID: #${item.id}</span>
+                </div>
+              </div>
+            `;
+            listContainer.innerHTML += itemHTML; // Tambahkan ke kontainer
+          });
+          
+          // Update badge total transaksi
+          document.getElementById('totalItems').textContent = data.length + ' Transaksi';
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          listContainer.innerHTML = '<p style="text-align:center; color:red; font-size:14px;">Gagal memuat data.</p>';
+        });
+    }
+
+    // Panggil fungsi loadData saat halaman pertama kali dimuat
+    loadData();
+  </script> <!-- Penutup tag script -->
+
+
+</body>
+</html>
