@@ -89,6 +89,66 @@
     .item-right { text-align: right; }
     .item-amount { font-weight: 700; font-size: 16px; color: #10b981; /* Warna hijau sukses */ }
     .item-id { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block; }
+
+
+
+        /* --- Tombol Opsi (Titik Tiga) --- */
+    .item-actions { position: relative; margin-left: 12px; }
+    .btn-dots { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 18px; padding: 4px; border-radius: 4px; transition: background 0.2s; }
+    .btn-dots:hover { background: var(--border); color: var(--text); }
+    
+    .dropdown-menu { 
+      display: none; position: absolute; right: 0; top: 100%; background: white; 
+      border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); 
+      z-index: 10; min-width: 100px; overflow: hidden;
+    }
+    .dropdown-menu.active { display: block; }
+    
+    .dropdown-item { 
+      display: block; width: 100%; padding: 10px 16px; border: none; background: none; 
+      text-align: left; font-size: 14px; font-family: 'Inter', sans-serif; cursor: pointer; 
+      color: var(--text); transition: background 0.2s;
+    }
+    .dropdown-item:hover { background: #f1f5f9; }
+    .dropdown-item.danger { color: #ef4444; }
+
+
+
+        /* --- Modal Kustom --- */
+    .modal-overlay {
+      display: none; /* Sembunyikan secara default */
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.5); /* Latar belakang gelap transparan */
+      z-index: 100; /* Pastikan berada di atas elemen lain */
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; } /* Tampilkan saat class active ditambahkan */
+
+    .modal-box {
+      background: var(--surface); padding: 24px; border-radius: 16px;
+      width: 90%; max-width: 400px; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+      transform: translateY(20px); transition: transform 0.2s ease;
+    }
+    .modal-overlay.active .modal-box { transform: translateY(0); } /* Animasi naik saat muncul */
+
+    .modal-box h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    .modal-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5; }
+
+    .modal-actions { display: flex; justify-content: flex-end; gap: 12px; }
+    
+    .btn-cancel {
+      padding: 10px 16px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); border-radius: 8px; font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-cancel:hover { background: #f1f5f9; }
+    
+    .btn-confirm {
+      padding: 10px 16px; border: none; background: var(--primary);
+      color: white; border-radius: 8px; font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-confirm:hover { background: var(--primary-hover); }
   </style>
 </head>
 <body> <!-- Bagian isi dokumen -->
@@ -139,6 +199,34 @@
         </div>
       </div>
     </div>
+
+      <!-- Modal Konfirmasi Kustom -->
+  <div id="customModal" class="modal-overlay">
+        <div class="modal-box">
+      <h3 id="modalTitle">Judul</h3>
+      <p id="modalMessage">Pesan modal di sini.</p>
+      
+      <!-- Form Edit (Tersembunyi secara default, hanya muncul saat Edit) -->
+      <div id="editFormContainer" style="display: none; margin-bottom: 24px;">
+        <div class="form-group" style="margin-bottom: 12px; text-align: left;">
+          <label style="font-size: 12px; margin-bottom: 4px;">Asal Uang</label>
+          <input type="text" id="editAsalUang" class="form-control" style="padding: 10px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 0; text-align: left;">
+          <label style="font-size: 12px; margin-bottom: 4px;">Nominal</label>
+          <div class="input-group">
+            <span class="input-prefix" style="padding: 10px 0 10px 12px;">Rp</span>
+            <input type="text" id="editNominal" class="form-control input-nominal" style="padding: 10px;">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modalCancel" class="btn-cancel">Batal</button>
+        <button id="modalConfirm" class="btn-confirm">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
 
   </div>
 
@@ -204,6 +292,134 @@
       }); // Penutup finally
     }); // Penutup event listener submit
 
+    
+
+    // Fungsi untuk membuka/menutup menu dropdown
+    function toggleDropdown(event, id) {
+      event.stopPropagation(); // Mencegah event klik menyebar ke dokumen (biar menu nggak langsung ketutup)
+      
+      // Ambil semua elemen dropdown yang ada di halaman
+      const dropdowns = document.querySelectorAll('.dropdown-menu');
+      
+      // Looping semua dropdown, pastikan yang lain tertutup
+      dropdowns.forEach(menu => {
+        if (menu.id !== 'dropdown-' + id) { // Jika bukan dropdown yang diklik
+          menu.classList.remove('active'); // Tutup dropdown tersebut
+        }
+      });
+      
+      // Buka/tutup dropdown yang diklik
+      const targetMenu = document.getElementById('dropdown-' + id);
+      targetMenu.classList.toggle('active'); // Toggle class 'active'
+    }
+    
+    // Event listener untuk menutup dropdown jika user klik di luar area menu
+    document.addEventListener('click', function() {
+      const dropdowns = document.querySelectorAll('.dropdown-menu');
+      dropdowns.forEach(menu => menu.classList.remove('active')); // Tutup semua dropdown
+    });
+
+    // Fungsi untuk menampilkan modal kustom (mendukung mode Edit dan Konfirmasi)
+    function showModal(title, message, isDanger, onConfirm, editData = null) {
+      const modal = document.getElementById('customModal');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      
+      const editContainer = document.getElementById('editFormContainer');
+      const btnConfirm = document.getElementById('modalConfirm');
+      
+      // Jika editData ada isinya, berarti ini mode Edit
+      if (editData) {
+        editContainer.style.display = 'block'; // Tampilkan form
+        document.getElementById('editAsalUang').value = editData.asal_uang; // Isi input dengan data lama
+        
+        // Format nominal ke Rupiah untuk ditampilkan di input
+        document.getElementById('editNominal').value = new Intl.NumberFormat('id-ID').format(editData.nominal);
+        btnConfirm.textContent = 'Simpan Perubahan'; // Ubah teks tombol
+      } else {
+        editContainer.style.display = 'none'; // Sembunyikan form (mode Hapus)
+        btnConfirm.textContent = 'Lanjutkan'; // Teks tombol standar
+      }
+
+      // Ubah warna tombol konfirmasi jika aksinya berbahaya (Hapus)
+      if (isDanger) {
+        btnConfirm.style.background = '#ef4444'; // Merah
+      } else {
+        btnConfirm.style.background = 'var(--primary)'; // Indigo
+      }
+      
+      // Hapus event listener lama agar tidak tumpang tindih
+      const newBtnConfirm = btnConfirm.cloneNode(true);
+      btnConfirm.parentNode.replaceChild(newBtnConfirm, btnConfirm);
+      
+      // Tambahkan event listener baru untuk tombol konfirmasi
+      newBtnConfirm.addEventListener('click', () => {
+        modal.classList.remove('active'); // Tutup modal
+        if (onConfirm) onConfirm(); // Jalankan aksi jika ada
+      });
+      
+      // Tampilkan modal
+      modal.classList.add('active');
+    }
+
+
+        // Fungsi untuk mengirim request hapus ke backend
+    function confirmDelete(id) {
+      fetch(scriptUrl, { // Kirim request ke backend
+        method: 'POST', // Tetap pakai POST karena GAS lebih stabil dengan POST
+        body: JSON.stringify({ action: 'delete', id: id }) // Kirim data JSON berisi aksi dan ID
+      })
+      .then(response => response.json()) // Ubah response jadi JSON
+      .then(result => {
+        if (result.status === 'success') {
+          loadData(); // Refresh list jika berhasil
+        } else {
+          alert('Gagal: ' + result.message); // Tampilkan error jika gagal
+        }
+      })
+      .catch(error => {
+        alert('Terjadi kesalahan jaringan: ' + error.message);
+      });
+    }
+
+
+
+
+        // Fungsi untuk mengirim request update ke backend
+    function confirmEdit(id) {
+      const newAsalUang = document.getElementById('editAsalUang').value.trim();
+      const newNominalRaw = document.getElementById('editNominal').value.replace(/\./g, ''); // Hapus titik
+      const newNominal = parseInt(newNominalRaw, 10);
+
+      // Validasi sederhana sebelum kirim
+      if (!newAsalUang || isNaN(newNominal) || newNominal <= 0) {
+        alert('Mohon isi data dengan valid!');
+        return;
+      }
+
+      fetch(scriptUrl, {
+        method: 'POST',
+        body: JSON.stringify({ 
+          action: 'update', 
+          id: id, 
+          asal_uang: newAsalUang, 
+          nominal: newNominal 
+        })
+      })
+      .then(response => response.json())
+      .then(result => {
+        if (result.status === 'success') {
+          loadData(); // Refresh list jika berhasil
+        } else {
+          alert('Gagal: ' + result.message);
+        }
+      })
+      .catch(error => {
+        alert('Terjadi kesalahan jaringan: ' + error.message);
+      });
+    }
+    
+
 
         // Fungsi untuk mengambil data dari backend dan menampilkannya
     function loadData() {
@@ -227,16 +443,28 @@
           data.forEach(item => {
             const nominalFormatted = new Intl.NumberFormat('id-ID').format(item.nominal); // Format nominal jadi Rupiah
             
-            // Buat elemen HTML untuk setiap item
+                          // Buat elemen HTML untuk setiap item
             const itemHTML = `
               <div class="list-item">
                 <div class="item-left">
                   <div class="item-title">${item.asal_uang}</div>
                   <div class="item-time">Hari ini, ${item.waktu}</div>
                 </div>
-                <div class="item-right">
-                  <div class="item-amount">+ Rp ${nominalFormatted}</div>
-                  <span class="item-id">ID: #${item.id}</span>
+                <div style="display: flex; align-items: center;">
+                  <div class="item-right">
+                    <div class="item-amount">+ Rp ${nominalFormatted}</div>
+                    <span class="item-id">ID: #${item.id}</span>
+                  </div>
+                  <!-- BAGIAN TOMBOL TITIK TIGA -->
+                  <div class="item-actions">
+                    <button class="btn-dots" onclick="toggleDropdown(event, ${item.id})">&#8942;</button>
+                    <div class="dropdown-menu" id="dropdown-${item.id}">
+                          <!-- Tombol Edit -->
+                      <button class="dropdown-item" onclick='showModal("Edit Data", "Ubah data pemasukan di bawah ini.", false, () => confirmEdit(${item.id}), ${JSON.stringify(item)})'>Edit</button>
+                                           <!-- Tombol Hapus -->
+                      <button class="dropdown-item danger" onclick="showModal('Hapus Data', 'Apakah lu yakin ingin menghapus data ini?', true, () => confirmDelete(${item.id}))">Hapus</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             `;
